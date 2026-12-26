@@ -1,0 +1,1099 @@
+<Window xmlns:ui="clr-namespace:ShutdownSentry;assembly=ShutdownSentrySettings" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关机守夜人 · 设置"
+        Width="1080" Height="640"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Microsoft YaHei, Segoe UI, SimSun"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Ink" Color="#0F172A" />
+        <SolidColorBrush x:Key="Muted" Color="#64748B" />
+        <SolidColorBrush x:Key="Faint" Color="#94A3B8" />
+        <SolidColorBrush x:Key="Line" Color="#E8EDF5" />
+        <SolidColorBrush x:Key="Accent" Color="#2563EB" />
+        <SolidColorBrush x:Key="AccentSoft" Color="#EFF6FF" />
+        <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#2563EB" Offset="0" />
+            <GradientStop Color="#1D4ED8" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#2563EB" Offset="0" />
+            <GradientStop Color="#1D4ED8" Offset="1" />
+        </LinearGradientBrush>
+
+        <Style x:Key="CloseButton" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9" Background="{TemplateBinding Background}">
+                            <ui:Icon Kind="Close" Width="11" Height="11"
+                                       Foreground="#64748B" HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FEE2E2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="24,0" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{StaticResource PrimaryGradient}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="11" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="Foreground" Value="#475569" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="10" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F8FAFC" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerGhostButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Foreground" Value="#DC2626" />
+            <Setter Property="BorderBrush" Value="#FECACA" />
+        </Style>
+
+        <Style x:Key="SoftButton" TargetType="Button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Foreground" Value="#2563EB" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#EFF6FF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="9" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#DBEAFE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LinkButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#2563EB" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="2,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavItem" TargetType="RadioButton">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bg" CornerRadius="10" Background="Transparent">
+                            <Grid>
+                                <Border x:Name="Bar" Width="3" Height="20" CornerRadius="2"
+                                        Background="#2563EB" HorizontalAlignment="Left" Opacity="0" />
+                                <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#EFF6FF" />
+                                <Setter TargetName="Bar" Property="Opacity" Value="1" />
+                                <Setter Property="Foreground" Value="#1D4ED8" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#F1F5F9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModeCard" TargetType="RadioButton">
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Card" CornerRadius="16" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <ContentPresenter Margin="0,0,26,0" />
+                                <Border x:Name="Mark" Width="18" Height="18" CornerRadius="9"
+                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
+                                    <Path x:Name="Glyph" Data="M4.5,12.5 L10,18 L19.5,6.5" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Margin="-6,-6,0,0"
+                                              Opacity="0.18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Mark" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="Glyph" Property="Stroke" Value="#FFFFFF" />
+                                <Setter TargetName="Glyph" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#60A5FA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StyleCard" TargetType="RadioButton">
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Card" CornerRadius="14" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border x:Name="TopLine" Height="3" CornerRadius="2" Background="{TemplateBinding BorderBrush}"
+                                        VerticalAlignment="Top" Opacity="0.35" />
+                                <ContentPresenter Margin="0,8,0,0" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="TopLine" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TopLine" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MessageRadio" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Card" CornerRadius="12" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="14,12">
+                            <Grid>
+                                <ContentPresenter Margin="0,0,30,0" />
+                                <Border x:Name="Mark" Width="18" Height="18" CornerRadius="9"
+                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0">
+                                    <Path x:Name="Glyph" Data="M4.5,12.5 L10,18 L19.5,6.5" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Margin="-6,-6,0,0"
+                                              Opacity="0.18" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Card" Property="BorderThickness" Value="2" />
+                                <Setter TargetName="Mark" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter TargetName="Glyph" Property="Stroke" Value="#FFFFFF" />
+                                <Setter TargetName="Glyph" Property="Opacity" Value="1" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#93C5FD" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentRadio" TargetType="RadioButton">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="18,0" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#64748B" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" CornerRadius="9" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EFF6FF" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#93C5FD" />
+                                <Setter Property="Foreground" Value="#1D4ED8" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ColorSwatch" TargetType="RadioButton">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Ring" Width="34" Height="34" CornerRadius="17"
+                                BorderBrush="#E2E8F0" BorderThickness="2" Padding="3">
+                            <Border x:Name="Fill" CornerRadius="12" Background="{TemplateBinding Background}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="#2563EB" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="#93C5FD" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="46" Height="26">
+                            <Border x:Name="Track" CornerRadius="13" Background="#CBD5E1" />
+                            <Border x:Name="Thumb" Width="20" Height="20" CornerRadius="10" Background="#FFFFFF"
+                                    HorizontalAlignment="Left" Margin="3,0,0,0">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="5" ShadowDepth="1" Opacity="0.22" Color="#0F172A" />
+                                </Border.Effect>
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#2563EB" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SliderFillButton" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Height="6" CornerRadius="3" Background="#3B82F6" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SliderEmptyButton" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Height="6" Background="Transparent" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SliderThumb" TargetType="Thumb">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Width="20" Height="20" CornerRadius="10" Background="#FFFFFF"
+                                BorderBrush="#3B82F6" BorderThickness="3">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.24" Color="#2563EB" />
+                            </Border.Effect>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernSlider" TargetType="Slider">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Height="28">
+                            <Border Height="6" CornerRadius="3" Background="#E2E8F0" VerticalAlignment="Center" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderFillButton}" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderEmptyButton}" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource SliderThumb}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SectionLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#94A3B8" />
+            <Setter Property="Margin" Value="2,0,0,10" />
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E8EDF5" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Border x:Name="RootCard" Margin="18" CornerRadius="22" Background="#FFFFFF">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="5" Opacity="0.20" Color="#1E293B" />
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="204" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="64" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="64" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.RowSpan="3" Grid.Column="0" Background="#F8FAFC" CornerRadius="22,0,0,22"
+                        BorderBrush="#EEF2F7" BorderThickness="0,0,1,0">
+                    <Grid Margin="14,18,12,14">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel x:Name="BrandPanel" Orientation="Horizontal" Margin="4,0,0,22">
+                            <Border Width="42" Height="42" CornerRadius="12" Background="{StaticResource BrandGradient}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.28" Color="#2563EB" />
+                                </Border.Effect>
+                                <ui:Icon Kind="Warning" Width="19" Height="19" Foreground="White"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                            </Border>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="关机守夜人" FontSize="14" FontWeight="Bold" Foreground="#0F172A" />
+                                <TextBlock Text="设置中心" FontSize="10.5" Foreground="#94A3B8" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1">
+                            <RadioButton x:Name="NavReminder" Style="{StaticResource NavItem}" GroupName="Nav" Tag="0" IsChecked="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Icon Kind="Warning" Width="24" Height="16"  />
+                                    <TextBlock Text="提醒方式" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavStyle" Style="{StaticResource NavItem}" GroupName="Nav" Tag="1">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Icon Kind="Style" Width="24" Height="16"  />
+                                    <TextBlock Text="风格与文案" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavLook" Style="{StaticResource NavItem}" GroupName="Nav" Tag="2">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Icon Kind="Fullscreen" Width="24" Height="16"  />
+                                    <TextBlock Text="全屏外观" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavOther" Style="{StaticResource NavItem}" GroupName="Nav" Tag="3">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Icon Kind="Info" Width="24" Height="16"  />
+                                    <TextBlock Text="其他与关于" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2">
+                            <Border Height="1" Background="#E8EDF5" Margin="4,0,4,12" />
+                            <TextBlock x:Name="TxtSideVersion" Text="v2.4.0 · 独立设置程序" FontSize="10.5" Foreground="#94A3B8" Margin="4,0,0,0" />
+                            <TextBlock Text="修改后点击保存即可生效" FontSize="10" Foreground="#CBD5E1" Margin="4,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="0" Grid.Column="1" x:Name="HeaderBar" Background="Transparent">
+                    <StackPanel Margin="32,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="TxtPageTitle" Text="提醒方式" FontSize="20" FontWeight="Bold" Foreground="#0F172A" />
+                        <TextBlock x:Name="TxtPageSub" Text="选择全屏沉浸提醒，或轻量弹窗提醒。" FontSize="11.5"
+                                   Foreground="#94A3B8" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button x:Name="BtnClose" Style="{StaticResource CloseButton}" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Margin="0,0,18,0" ToolTip="关闭" />
+                </Grid>
+
+                <Grid Grid.Row="1" Grid.Column="1" Margin="32,2,22,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="352" />
+                    </Grid.ColumnDefinitions>
+
+                    <ScrollViewer x:Name="ContentScroll" Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  HorizontalContentAlignment="Stretch" Padding="0,0,8,0">
+                        <StackPanel Margin="0,4,0,18" HorizontalAlignment="Stretch"
+                                    Width="{Binding ViewportWidth, ElementName=ContentScroll}">
+                            <Grid x:Name="PageReminder">
+                                <StackPanel>
+                                    <TextBlock Text="提醒方式" Style="{StaticResource SectionLabel}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="14" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="ModeFullscreen" Grid.Column="0" Style="{StaticResource ModeCard}"
+                                                     GroupName="ReminderMode" Tag="Fullscreen" BorderBrush="#3B82F6" Background="#F8FAFF"
+                                                     MinHeight="186">
+                                            <StackPanel>
+                                                <Border Width="46" Height="46" CornerRadius="13" Background="#EFF6FF" HorizontalAlignment="Left">
+                                                    <ui:Icon Kind="Warning" Width="21" Height="21" Foreground="#2563EB"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                </Border>
+                                                <TextBlock Text="全屏提醒" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,14,0,0" />
+                                                <TextBlock Text="沉浸式全屏展示，适合重要提醒。" FontSize="11.5" Foreground="#64748B"
+                                                           TextWrapping="Wrap" Margin="0,6,0,0" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="#3B82F6" VerticalAlignment="Center" />
+                                                    <TextBlock Text="深色氛围 · 两个习惯对照框" FontSize="10.5" Foreground="#60A5FA" Margin="7,0,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="ModePopup" Grid.Column="2" Style="{StaticResource ModeCard}"
+                                                     GroupName="ReminderMode" Tag="Popup" BorderBrush="#93C5FD" Background="#FFFFFF"
+                                                     MinHeight="186">
+                                            <StackPanel>
+                                                <Border Width="46" Height="46" CornerRadius="13" Background="#F1F5F9" HorizontalAlignment="Left">
+                                                    <ui:Icon Kind="Popup" Width="21" Height="21" Foreground="#64748B"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                </Border>
+                                                <TextBlock Text="弹窗提醒" FontSize="17" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,14,0,0" />
+                                                <TextBlock Text="轻量弹窗，不打断当前工作。" FontSize="11.5" Foreground="#64748B"
+                                                           TextWrapping="Wrap" Margin="0,6,0,0" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="#93C5FD" VerticalAlignment="Center" />
+                                                    <TextBlock Text="适合日常 · 一键关闭" FontSize="10.5" Foreground="#94A3B8" Margin="7,0,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </Grid>
+
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,18,0,0" Background="#FBFCFE">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="触发规则" FontSize="12" FontWeight="SemiBold" Foreground="#334155" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="#22C55E" VerticalAlignment="Center" />
+                                                    <TextBlock Text="连续 2 次异常关机才会提醒" FontSize="11" Foreground="#64748B" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="#22C55E" VerticalAlignment="Center" />
+                                                    <TextBlock Text="同一次异常关机只提醒一次" FontSize="11" Foreground="#64748B" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="#22C55E" VerticalAlignment="Center" />
+                                                    <TextBlock Text="登录后自动检测，不打扰正常使用" FontSize="11" Foreground="#64748B" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button x:Name="BtnPreviewTop" Grid.Column="1" Content="立即预览" Style="{StaticResource SoftButton}"
+                                                    VerticalAlignment="Center" Margin="14,0,0,0" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock Text="提示：提醒窗口出现后，按 Esc 或 Enter 即可关闭。" FontSize="10.5"
+                                               Foreground="#94A3B8" Margin="2,14,0,0" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="PageStyle" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="选择语气" Style="{StaticResource SectionLabel}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <RadioButton x:Name="StyleGentle" Grid.Column="0" Style="{StaticResource StyleCard}"
+                                                     GroupName="ReminderStyle" Tag="Gentle" BorderBrush="#34D399"
+                                                     Background="#F7FFFC">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="9" Height="9" CornerRadius="5" Background="#34D399" VerticalAlignment="Center" />
+                                                    <TextBlock Text="温柔" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="像朋友一样轻声提醒" FontSize="10.5" Foreground="#64748B"
+                                                           TextWrapping="Wrap" Margin="0,7,0,0" />
+                                                <TextBlock Text="4 条文案" FontSize="9.5" Foreground="#94A3B8" Margin="0,10,0,0" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="StyleNormal" Grid.Column="2" Style="{StaticResource StyleCard}"
+                                                     GroupName="ReminderStyle" Tag="Normal" BorderBrush="#60A5FA"
+                                                     Background="#F8FAFF">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="9" Height="9" CornerRadius="5" Background="#60A5FA" VerticalAlignment="Center" />
+                                                    <TextBlock Text="正常" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="客观说明问题与风险" FontSize="10.5" Foreground="#64748B"
+                                                           TextWrapping="Wrap" Margin="0,7,0,0" />
+                                                <TextBlock Text="4 条文案" FontSize="9.5" Foreground="#94A3B8" Margin="0,10,0,0" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                        <RadioButton x:Name="StyleStrict" Grid.Column="4" Style="{StaticResource StyleCard}"
+                                                     GroupName="ReminderStyle" Tag="Strict" BorderBrush="#FB7185"
+                                                     Background="#FFF9FA">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Width="9" Height="9" CornerRadius="5" Background="#FB7185" VerticalAlignment="Center" />
+                                                    <TextBlock Text="严厉" FontSize="16" FontWeight="SemiBold" Foreground="#0F172A" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <TextBlock Text="强调后果，反复出现时使用" FontSize="10.5" Foreground="#64748B"
+                                                           TextWrapping="Wrap" Margin="0,7,0,0" />
+                                                <TextBlock Text="4 条文案" FontSize="9.5" Foreground="#94A3B8" Margin="0,10,0,0" />
+                                            </StackPanel>
+                                        </RadioButton>
+                                    </Grid>
+
+                                    <Grid Margin="2,20,0,0">
+                                        <TextBlock Text="选择文案" FontSize="12" FontWeight="SemiBold" Foreground="#334155" />
+                                        <TextBlock x:Name="TxtMessageHint" Text="共 4 条" FontSize="10.5" Foreground="#94A3B8"
+                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel x:Name="MessagesPanel" Margin="0,10,0,0" />
+                                    <Border Background="#F8FAFC" CornerRadius="10" Padding="12,10" Margin="0,2,0,0">
+                                        <TextBlock Text="文案中的 {count} 会自动替换为实际检测次数；每次只显示一条。" FontSize="10.5"
+                                                   Foreground="#94A3B8" TextWrapping="Wrap" />
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="PageLook" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="主题色" Style="{StaticResource SectionLabel}" />
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="界面主题色" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock x:Name="TxtThemeHint" Text="默认蓝色 · 点击色块即时预览" FontSize="10.5" Foreground="#94A3B8" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <Button x:Name="BtnPickThemeColor" Content="自定义…" Style="{StaticResource GhostButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <WrapPanel x:Name="ThemeSwatchesPanel" Margin="0,12,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="背景类型" Style="{StaticResource SectionLabel}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="BgColorMode" Style="{StaticResource SegmentRadio}" GroupName="BackgroundMode"
+                                                     Tag="Color" Content="纯色背景" IsChecked="True" />
+                                        <RadioButton x:Name="BgImageMode" Style="{StaticResource SegmentRadio}" GroupName="BackgroundMode"
+                                                     Tag="Image" Content="图片背景" Margin="8,0,0,0" />
+                                    </StackPanel>
+
+                                    <Border x:Name="ColorPanel" Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="预设颜色" FontSize="12" FontWeight="SemiBold" Foreground="#334155" />
+                                                <TextBlock x:Name="TxtHexHint" Text="#0B1020" FontSize="10.5" Foreground="#94A3B8"
+                                                           HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <WrapPanel x:Name="SwatchesPanel" Margin="0,12,0,0" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                <TextBox x:Name="TxtHex" Width="110" Height="36" FontSize="12" Padding="10,0"
+                                                         VerticalContentAlignment="Center" BorderBrush="#E2E8F0" BorderThickness="1" />
+                                                <Button x:Name="BtnPickColor" Content="调色板" Style="{StaticResource GhostButton}"
+                                                        Margin="10,0,0,0" />
+                                                <TextBlock Text="支持 #RRGGBB" FontSize="10.5" Foreground="#94A3B8"
+                                                           VerticalAlignment="Center" Margin="12,0,0,0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border x:Name="ImagePanel" Style="{StaticResource CardBorder}" Margin="0,16,0,0" Visibility="Collapsed">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="背景图片" FontSize="12" FontWeight="SemiBold" Foreground="#334155" />
+                                                <TextBlock Text="JPG / PNG · 建议 1920×1080 以上" FontSize="10.5" Foreground="#94A3B8"
+                                                           HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <Grid Margin="0,12,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtImagePath" IsReadOnly="True" Height="38" FontSize="11"
+                                                         Padding="10,0" VerticalContentAlignment="Center"
+                                                         BorderBrush="#E2E8F0" BorderThickness="1" Foreground="#64748B" />
+                                                <Button x:Name="BtnBrowseImage" Grid.Column="1" Content="浏览" Style="{StaticResource GhostButton}"
+                                                        Margin="8,0,0,0" />
+                                                <Button x:Name="BtnClearImage" Grid.Column="2" Content="清除" Style="{StaticResource DangerGhostButton}"
+                                                        Margin="8,0,0,0" />
+                                            </Grid>
+                                            <Border x:Name="ImageThumbCard" Height="108" CornerRadius="10" Margin="0,12,0,0"
+                                                    Background="#F1F5F9" ClipToBounds="True" Visibility="Collapsed">
+                                                <Image x:Name="ImgBgThumb" Stretch="UniformToFill" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="背景遮罩" FontSize="12" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock Text="遮罩越深，文字越清晰；越浅，背景越通透。" FontSize="10.5"
+                                                               Foreground="#94A3B8" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <TextBlock x:Name="TxtOpacityValue" Text="55%" FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="#2563EB" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Slider x:Name="SliderOpacity" Style="{StaticResource ModernSlider}" Minimum="35" Maximum="85"
+                                                    Value="55" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,14,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="图片会复制到程序数据目录，原图移动或删除后仍可正常显示。" FontSize="10.5"
+                                               Foreground="#94A3B8" Margin="2,14,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid x:Name="PageOther" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock Text="提醒行为" Style="{StaticResource SectionLabel}" />
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="提示音" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock Text="提醒出现时播放系统提示音。" FontSize="10.5" Foreground="#94A3B8" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <CheckBox x:Name="ChkSound" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                                          VerticalAlignment="Center" IsChecked="True" />
+                                            </Grid>
+                                            <Border Height="1" Background="#F1F5F9" Margin="0,14,0,14" />
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="记录日志" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock Text="写入 log.txt，自动保留最近 30 天。" FontSize="10.5" Foreground="#94A3B8" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <CheckBox x:Name="ChkLog" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                                          VerticalAlignment="Center" IsChecked="True" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="启动与数据" Style="{StaticResource SectionLabel}" Margin="2,14,0,8" />
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="开机自动检测" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock x:Name="TxtStartupStatus" Text="正在读取任务状态…" FontSize="10.5"
+                                                               Foreground="#94A3B8" Margin="0,4,0,0" />
+                                                </StackPanel>
+                                                <CheckBox x:Name="ChkAutoStart" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"
+                                                          VerticalAlignment="Center" IsChecked="True" />
+                                            </Grid>
+                                            <Border Height="1" Background="#F1F5F9" Margin="0,14,0,14" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="150" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="开机后延迟提醒" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock Text="进入桌面后等待几秒再检测，0 秒为立即提醒。" FontSize="10.5"
+                                                               Foreground="#94A3B8" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="TxtDelayValue" Text="0 秒（立即）" FontSize="11.5" FontWeight="SemiBold"
+                                                               Foreground="#2563EB" HorizontalAlignment="Right" />
+                                                    <Slider x:Name="SliderDelay" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="60"
+                                                            Value="0" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,6,0,0" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Border Height="1" Background="#F1F5F9" Margin="0,14,0,14" />
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="配置与日志目录" FontSize="12.5" FontWeight="SemiBold" Foreground="#334155" />
+                                                    <TextBlock x:Name="TxtDataPath" Text="%ProgramData%\ShutdownSentry" FontSize="10"
+                                                               Foreground="#94A3B8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <Button x:Name="BtnOpenData" Content="打开目录" Style="{StaticResource GhostButton}"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <TextBlock Text="关于" Style="{StaticResource SectionLabel}" Margin="2,14,0,8" />
+                                    <Border Style="{StaticResource CardBorder}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="关机守夜人" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" />
+                                                    <TextBlock x:Name="TxtAboutVersion" Text="版本 2.4.0 · 发布日期 2026-12-26"
+                                                               FontSize="10.5" Foreground="#94A3B8" Margin="0,5,0,0" />
+                                                </StackPanel>
+                                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8"
+                                                        Padding="10,5" Background="{DynamicResource AccentSoft}">
+                                                    <TextBlock x:Name="TxtAboutAuthor" Text="作者：三春牛-创客" FontSize="10.5" FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource Accent}" />
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="登录后按设定时间静默检测异常关机，只在需要时提醒。设置程序不需要管理员权限；安装与卸载需要管理员权限。"
+                                                       FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="18" />
+                                            <Button x:Name="BtnOpenGitHub" Content="打开 GitHub 仓库" Style="{StaticResource GhostButton}"
+                                                    HorizontalAlignment="Left" Margin="0,12,0,0" Visibility="Collapsed"
+                                                    AutomationProperties.Name="打开 GitHub 仓库" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <Border Grid.Column="1" Margin="22,0,0,0" Background="#FFFFFF" BorderBrush="#E8EDF5"
+                            BorderThickness="1" CornerRadius="16" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="190" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <Grid>
+                                <TextBlock Text="实时预览" FontSize="13" FontWeight="SemiBold" Foreground="#0F172A" />
+                                <Button x:Name="BtnPreviewSide" Content="预览提醒" Style="{StaticResource LinkButton}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock x:Name="TxtPreviewMode" Grid.Row="1" Text="全屏提醒 · 正常" FontSize="10.5"
+                                       Foreground="#94A3B8" Margin="0,4,0,10" />
+
+                            <Border Grid.Row="2" CornerRadius="12" Background="#0B1020" ClipToBounds="True">
+                                <Grid>
+                                    <Viewbox x:Name="PreviewFullscreen" Stretch="Uniform">
+                                        <Grid Width="600" Height="338" x:Name="MiniStage" Background="#0B1020" ClipToBounds="True">
+                                            <Image x:Name="MiniBgImage" Stretch="UniformToFill" />
+                                            <Rectangle x:Name="MiniScrim" Fill="#8C000000" />
+                                            <Ellipse x:Name="MiniGlow" Width="360" Height="360" Fill="#234F46E5"
+                                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-170,-110,0" />
+                                            <Grid Margin="28,22,28,18">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+
+                                                <Grid>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Border Width="26" Height="26" CornerRadius="8" Background="#26FFFFFF">
+                                                            <ui:Icon Kind="Warning" Width="12" Height="12"
+                                                                       Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                        </Border>
+                                                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="关机守夜人" FontSize="12" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                                            <TextBlock Text="需要关注 · 连续异常关机检测" FontSize="7.5" Foreground="#94A3B8" Margin="0,1,0,0" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                    <Border x:Name="MiniCountPill" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                                            CornerRadius="14" BorderBrush="#336366F1" BorderThickness="1" Background="#14FFFFFF" Padding="9,4">
+                                                        <TextBlock x:Name="MiniCountText" Text="连续 2 次异常关机" FontSize="8" Foreground="#E2E8F0" />
+                                                    </Border>
+                                                </Grid>
+
+                                                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                    <Border x:Name="MiniAccentPill" HorizontalAlignment="Center" CornerRadius="12"
+                                                            Background="#226366F1" Padding="10,4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse x:Name="MiniAccentDot" Width="5" Height="5" Fill="#60A5FA" VerticalAlignment="Center" />
+                                                            <TextBlock x:Name="MiniKicker" Text="系统提醒" FontSize="8" Foreground="#93C5FD" Margin="6,0,0,0" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <TextBlock x:Name="MiniTitle" Text="检测到异常关机" FontSize="31" FontWeight="Bold"
+                                                               Foreground="#FFFFFF" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                                                    <TextBlock x:Name="MiniMessage" Text="检测到最近连续 2 次异常关机。频繁的意外断电或强制关机，可能损伤硬盘并造成系统文件损坏。"
+                                                               FontSize="12.5" Foreground="#CBD5E1" TextAlignment="Center" TextWrapping="Wrap"
+                                                               MaxWidth="500" LineHeight="20" Margin="0,10,0,0" />
+                                                </StackPanel>
+
+                                                <Grid Grid.Row="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border x:Name="MiniWrongCard" Grid.Column="0" Background="#14EF4444" CornerRadius="10"
+                                                            BorderBrush="#33EF4444" BorderThickness="1" Padding="12,10">
+                                                        <StackPanel>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Border x:Name="MiniWrongIcon" Width="18" Height="18" CornerRadius="6" Background="#26EF4444">
+                                                                    <ui:Icon Kind="Close" Width="8" Height="8" Foreground="#FCA5A5"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                                </Border>
+                                                                <TextBlock x:Name="MiniWrongHeading" Text="错误的使用电脑习惯" FontSize="10" FontWeight="SemiBold"
+                                                                           Foreground="#FCA5A5" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="×  直接长按电源键强制关机" FontSize="8.5" Foreground="#CBD5E1" Margin="2,8,0,0" />
+                                                            <TextBlock Text="×  关机前不保存正在编辑的文件" FontSize="8.5" Foreground="#CBD5E1" Margin="2,4,0,0" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border x:Name="MiniRightCard" Grid.Column="2" Background="#0F34D399" CornerRadius="10"
+                                                            BorderBrush="#3334D399" BorderThickness="1" Padding="12,10">
+                                                        <StackPanel>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Border x:Name="MiniRightIcon" Width="18" Height="18" CornerRadius="6" Background="#2634D399">
+                                                                    <ui:Icon Kind="Check" Width="8" Height="8" Foreground="#6EE7B7"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                                </Border>
+                                                                <TextBlock x:Name="MiniRightHeading" Text="正确的使用电脑习惯" FontSize="10" FontWeight="SemiBold"
+                                                                           Foreground="#6EE7B7" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                            <TextBlock Text="✓  使用「开始菜单 → 电源 → 关机」" FontSize="8.5" Foreground="#CBD5E1" Margin="2,8,0,0" />
+                                                            <TextBlock Text="✓  关机前保存文件并关闭程序" FontSize="8.5" Foreground="#CBD5E1" Margin="2,4,0,0" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Viewbox>
+
+                                    <Viewbox x:Name="PreviewPopup" Stretch="Uniform" Visibility="Collapsed">
+                                        <Grid Width="600" Height="338" Background="#0B1020" ClipToBounds="True">
+                                            <Rectangle Fill="#99000000" />
+                                            <Border Width="390" CornerRadius="16" Background="#FFFFFF">
+                                                <Border.Effect>
+                                                    <DropShadowEffect BlurRadius="24" ShadowDepth="8" Opacity="0.4" Color="#000000" />
+                                                </Border.Effect>
+                                                <StackPanel>
+                                                    <Border x:Name="MiniPopupBand" Height="74" CornerRadius="16,16,0,0" Background="#3B82F6">
+                                                        <Grid Margin="18,0">
+                                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                <Border Width="30" Height="30" CornerRadius="9" Background="#30FFFFFF">
+                                                                    <ui:Icon Kind="Warning" Width="14" Height="14" Foreground="#FFFFFF"
+                                                                               HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                                                                </Border>
+                                                                <StackPanel Margin="9,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock x:Name="MiniPopupKicker" Text="系统提醒" FontSize="8.5" Foreground="#DBEAFE" />
+                                                                    <TextBlock x:Name="MiniPopupTitle" Text="检测到异常关机" FontSize="16" FontWeight="Bold"
+                                                                               Foreground="#FFFFFF" Margin="0,2,0,0" />
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                    <StackPanel Margin="20,16,20,18">
+                                                        <TextBlock x:Name="MiniPopupMessage" Text="检测到最近连续 2 次异常关机。频繁的意外断电或强制关机，可能损伤硬盘并造成系统文件损坏。"
+                                                                   FontSize="10" Foreground="#475569" TextWrapping="Wrap" LineHeight="17" />
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                                                            <Border x:Name="MiniPopupButton" CornerRadius="8" Padding="14,7" Background="#3B82F6">
+                                                                <TextBlock Text="我知道了" FontSize="9.5" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Viewbox>
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Grid.Row="3" Margin="0,14,0,0">
+                                <Grid Margin="0,0,0,7">
+                                    <TextBlock Text="提醒方式" FontSize="10.5" Foreground="#94A3B8" />
+                                    <TextBlock x:Name="TxtSummaryMode" Text="全屏提醒" FontSize="10.5" Foreground="#334155"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <TextBlock Text="文案风格" FontSize="10.5" Foreground="#94A3B8" />
+                                    <TextBlock x:Name="TxtSummaryStyle" Text="正常 · 第 1 条" FontSize="10.5" Foreground="#334155"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid Margin="0,0,0,7">
+                                    <TextBlock Text="背景" FontSize="10.5" Foreground="#94A3B8" />
+                                    <TextBlock x:Name="TxtSummaryBg" Text="纯色 · #0B1020" FontSize="10.5" Foreground="#334155"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="背景遮罩" FontSize="10.5" Foreground="#94A3B8" />
+                                    <TextBlock x:Name="TxtSummaryOpacity" Text="55%" FontSize="10.5" Foreground="#334155"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+
+                            <Button x:Name="BtnPreviewBottom" Grid.Row="4" Content="全屏预览提醒效果"
+                                    Style="{StaticResource SoftButton}" Height="38" Margin="0,14,0,0" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2" Grid.Column="1" Margin="32,0,22,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="7" Height="7" Fill="#22C55E" VerticalAlignment="Center" />
+                        <TextBlock x:Name="TxtStatus" Text="所有设置已保存" FontSize="10.5" Foreground="#64748B" Margin="7,0,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnReset" Content="恢复默认" Style="{StaticResource LinkButton}" Foreground="#94A3B8"
+                                Margin="0,0,18,0" />
+                        <Button x:Name="BtnCancel" Content="取消" Style="{StaticResource GhostButton}" Width="78" Margin="0,0,10,0" />
+                        <Button x:Name="BtnSave" Content="保存设置" Style="{StaticResource PrimaryButton}" Width="112" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="UnsavedOverlay" Background="#99000000" Visibility="Collapsed">
+            <Border Width="420" Background="#FFFFFF" CornerRadius="18" Padding="28"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="40" ShadowDepth="8" Opacity="0.35" Color="#000000" />
+                </Border.Effect>
+                <StackPanel>
+                    <Border Width="48" Height="48" CornerRadius="24" Background="#FEF3C7" HorizontalAlignment="Center">
+                        <ui:Icon Kind="Warning" Width="20" Height="20" Foreground="#D97706"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"  />
+                    </Border>
+                    <TextBlock Text="有未保存的修改" FontSize="17" FontWeight="Bold" Foreground="#0F172A"
+                               HorizontalAlignment="Center" Margin="0,14,0,0" />
+                    <TextBlock Text="关闭前要保存这次调整吗？未保存的修改将会丢失。" FontSize="11.5" Foreground="#64748B"
+                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,7,0,0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+                        <Button x:Name="BtnUnsavedCancel" Content="继续编辑" Style="{StaticResource GhostButton}" Width="92" />
+                        <Button x:Name="BtnUnsavedDiscard" Content="放弃修改" Style="{StaticResource DangerGhostButton}" Width="92" Margin="8,0,0,0" />
+                        <Button x:Name="BtnUnsavedSave" Content="保存并关闭" Style="{StaticResource PrimaryButton}" Width="104" Margin="8,0,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

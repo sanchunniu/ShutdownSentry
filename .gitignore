@@ -1,0 +1,29 @@
+# Build intermediates and compiled binaries outside dist/
+/build/
+/obj/
+/bin/
+*.pdb
+*.cache
+*.tmp
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Editors and IDEs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+*~
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local test output
+/_test*/
+*.log
