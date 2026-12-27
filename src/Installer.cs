@@ -35,15 +35,15 @@ using ShutdownSentry;
 #endif
 [assembly: AssemblyProduct("关机守夜人")]
 [assembly: AssemblyCompany("三春牛-创客")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyFileVersion("2.5.0.0")]
 
 namespace ShutdownSentrySetup
 {
     internal static class Program
     {
         internal const string ProductName = "关机守夜人";
-        internal const string ProductVersion = "2.4.0";
+        internal const string ProductVersion = "2.5.0";
         internal const string TaskName = "ShutdownSentry";
         internal const string AppExeName = "ShutdownSentry.exe";
         internal const string SettingsExeName = "ShutdownSentrySettings.exe";
@@ -97,7 +97,7 @@ namespace ShutdownSentrySetup
                 }
             }
 
-            if (silent) return RunSilent(uninstall, dirArg, true, !noLog);
+            if (silent) return RunSilent(uninstall, dirArg, !noAutoStart, !noLog);
 
             try
             {
@@ -202,12 +202,7 @@ namespace ShutdownSentrySetup
                         return 2;
                     }
                     log.AppendLine("目标目录: " + canonical);
-                    if (autoStart)
-                    {
-                        InstalledInfo existing = InstallerEngine.GetInstalled();
-                        if (existing != null && !string.IsNullOrEmpty(existing.InstallLocation))
-                            autoStart = InstallerEngine.ReadAutoStartEnabled(existing.InstallLocation);
-                    }
+                    log.AppendLine("开机自动检测: " + (autoStart ? "开启（创建登录任务）" : "未开启（/noautostart）"));
                     log.AppendLine("软件日志: " + (logEnabled ? "开启（保留最近 30 天）" : "关闭"));
                     InstallResult r = InstallerEngine.Install(canonical, autoStart, logEnabled);
                     log.AppendLine(r.Message);
@@ -287,7 +282,7 @@ namespace ShutdownSentrySetup
     internal static class InstallerEngine
     {
         private const string ProductName = "关机守夜人";
-        private const string ProductVersion = "2.4.0";
+        private const string ProductVersion = "2.5.0";
         private const string TaskName = "ShutdownSentry";
         private const string DataFolderName = "ShutdownSentry";
         private const string StartMenuFolderName = "关机守夜人";
@@ -518,7 +513,7 @@ namespace ShutdownSentrySetup
             return DataConfigFile;
         }
 
-        internal static void EnsureDataDirectory(bool logEnabled)
+        internal static void EnsureDataDirectory(bool logEnabled, bool autoStart)
         {
             Directory.CreateDirectory(DataDir);
             Directory.CreateDirectory(DataBackgroundsDir);
@@ -527,8 +522,35 @@ namespace ShutdownSentrySetup
 
             if (!File.Exists(DataConfigFile))
             {
-                WriteDefaultSettings(logEnabled);
+                WriteDefaultSettings(logEnabled, autoStart);
             }
+            // 安装时的最终选择同样写入已有配置，避免任务已创建但程序仍按旧的关闭值跳过检测。
+            ApplyAutoStartSetting(autoStart);
+        }
+
+        private static void ApplyAutoStartSetting(bool enabled)
+        {
+            try
+            {
+                if (!File.Exists(DataConfigFile)) return;
+                string[] lines = File.ReadAllLines(DataConfigFile, Encoding.UTF8);
+                bool replaced = false;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (lines[i].TrimStart().StartsWith("AutoStartEnabled=", StringComparison.OrdinalIgnoreCase))
+                    {
+                        lines[i] = "AutoStartEnabled=" + (enabled ? "1" : "0");
+                        replaced = true;
+                    }
+                }
+                if (!replaced)
+                {
+                    Array.Resize(ref lines, lines.Length + 1);
+                    lines[lines.Length - 1] = "AutoStartEnabled=" + (enabled ? "1" : "0");
+                }
+                File.WriteAllLines(DataConfigFile, lines, new UTF8Encoding(false));
+            }
+            catch { }
         }
 
         /// <summary>安装界面上的「记录软件日志」是本次安装的最终选择：已有配置也要同步这一项。</summary>
@@ -557,21 +579,23 @@ namespace ShutdownSentrySetup
             catch { }
         }
 
-        internal static void WriteDefaultSettings(bool logEnabled)
+        internal static void WriteDefaultSettings(bool logEnabled, bool autoStart)
         {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("[ShutdownSentry]");
-            sb.AppendLine("ConfigVersion=3");
+            sb.AppendLine("ConfigVersion=4");
             sb.AppendLine("Mode=Fullscreen");
             sb.AppendLine("Style=Normal");
             sb.AppendLine("MessageIndex=0");
+            sb.AppendLine("UseCustomMessage=0");
+            sb.AppendLine("CustomMessage=");
             sb.AppendLine("BackgroundMode=Color");
             sb.AppendLine("BackgroundColor=#0B1020");
             sb.AppendLine("BackgroundImage=");
             sb.AppendLine("OverlayOpacity=0.55");
             sb.AppendLine("LogEnabled=" + (logEnabled ? "1" : "0"));
             sb.AppendLine("SoundEnabled=1");
-            sb.AppendLine("AutoStartEnabled=1");
+            sb.AppendLine("AutoStartEnabled=" + (autoStart ? "1" : "0"));
             sb.AppendLine("ThemeColor=#2563EB");
             sb.AppendLine("StartupDelaySeconds=0");
             File.WriteAllText(DataConfigFile, sb.ToString(), new UTF8Encoding(false));
@@ -671,7 +695,7 @@ namespace ShutdownSentrySetup
                 WriteResourceBinary("ShutdownSentry.exe", Path.Combine(dir, Program.AppExeName));
                 WriteResourceBinary("ShutdownSentrySettings.exe", Path.Combine(dir, Program.SettingsExeName));
                 CleanupLegacyPayload(dir);
-                EnsureDataDirectory(logEnabled);
+                EnsureDataDirectory(logEnabled, autoStart);
 
                 string uninstaller = Path.Combine(dir, "Uninstall.exe");
                 WriteResourceBinary("Uninstaller.exe", uninstaller);
@@ -1585,11 +1609,8 @@ namespace ShutdownSentrySetup
             }
 
             _txtPath.Text = canonical;
+            // 安装的默认结果必须是「装完即生效」：无论全新安装还是覆盖升级，都创建并启用开机自动检测。
             bool autoStart = true;
-            if (_installed != null)
-                autoStart = InstallerEngine.ReadAutoStartEnabled(_installed.InstallLocation);
-            else if (_legacy != null)
-                autoStart = InstallerEngine.ReadAutoStartEnabled(_legacy.InstallLocation);
             bool logEnabled = true;
             string target = canonical;
 
@@ -1625,8 +1646,8 @@ namespace ShutdownSentrySetup
             SetStatus("安装完成，已写入系统。", StatusKind.Ok);
 
             string message = "已安装到：\n" + result.Dir + "\n\n" +
-                "登录后将按设置自动检测连续异常关机，只有检测到问题时才会提醒。\n" +
-                "开机自启、日志、主题色与延迟时间可在「设置」中调整。" +
+                "已自动开启开机检测，无需再手动设置；登录后自动检测连续异常关机，只有发现问题时才会提醒。\n" +
+                "日志、主题色、延迟时间与提醒方式可在「设置」中调整。" +
                 (_legacy != null ? "\n已从旧版升级，原有设置与日志已迁移。" : "");
 
             _settingsExe = Path.Combine(result.Dir, Program.SettingsExeName);

@@ -528,7 +528,7 @@
 
                         <StackPanel Grid.Row="2">
                             <Border Height="1" Background="#E8EDF5" Margin="4,0,4,12" />
-                            <TextBlock x:Name="TxtSideVersion" Text="v2.4.0 · 独立设置程序" FontSize="10.5" Foreground="#94A3B8" Margin="4,0,0,0" />
+                            <TextBlock x:Name="TxtSideVersion" Text="v2.5.0 · 独立设置程序" FontSize="10.5" Foreground="#94A3B8" Margin="4,0,0,0" />
                             <TextBlock Text="修改后点击保存即可生效" FontSize="10" Foreground="#CBD5E1" Margin="4,4,0,0" />
                         </StackPanel>
                     </Grid>
@@ -620,8 +620,6 @@
                                                     <TextBlock Text="登录后自动检测，不打扰正常使用" FontSize="11" Foreground="#64748B" Margin="8,0,0,0" />
                                                 </StackPanel>
                                             </StackPanel>
-                                            <Button x:Name="BtnPreviewTop" Grid.Column="1" Content="立即预览" Style="{StaticResource SoftButton}"
-                                                    VerticalAlignment="Center" Margin="14,0,0,0" />
                                         </Grid>
                                     </Border>
                                     <TextBlock Text="提示：提醒窗口出现后，按 Esc 或 Enter 即可关闭。" FontSize="10.5"
@@ -687,6 +685,26 @@
                                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
                                     </Grid>
                                     <StackPanel x:Name="MessagesPanel" Margin="0,10,0,0" />
+                                    <Border x:Name="CustomMessageCard" Style="{StaticResource CardBorder}" Margin="0,4,0,10"
+                                            Background="#FFFFFF" BorderBrush="{DynamicResource Line}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock x:Name="TxtCustomMessageTitle" Text="自定义文案" FontSize="12" FontWeight="SemiBold"
+                                                           Foreground="#334155" />
+                                                <TextBlock x:Name="TxtCustomMessageCount" Text="0 / 200" FontSize="10.5" Foreground="#94A3B8"
+                                                           HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock Text="输入文字即启用自定义；点击上方内置文案可随时切回。" FontSize="10.5"
+                                                       Foreground="#94A3B8" Margin="0,4,0,8" TextWrapping="Wrap" />
+                                            <TextBox x:Name="TxtCustomMessage" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="200"
+                                                     MinHeight="76" MaxHeight="116" VerticalScrollBarVisibility="Auto"
+                                                     VerticalContentAlignment="Top" Padding="10,8" BorderThickness="1"
+                                                     BorderBrush="{DynamicResource Line}" Background="#F8FAFC"
+                                                     Foreground="#0F172A" FontSize="12" SpellCheck.IsEnabled="False" />
+                                            <TextBlock Text="支持 {count} 占位符，会自动替换为实际异常关机次数；按 Enter 可换行。" FontSize="10.5"
+                                                       Foreground="#94A3B8" Margin="0,7,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
                                     <Border Background="#F8FAFC" CornerRadius="10" Padding="12,10" Margin="0,2,0,0">
                                         <TextBlock Text="文案中的 {count} 会自动替换为实际检测次数；每次只显示一条。" FontSize="10.5"
                                                    Foreground="#94A3B8" TextWrapping="Wrap" />
@@ -861,7 +879,7 @@
                                             <Grid>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="关机守夜人" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" />
-                                                    <TextBlock x:Name="TxtAboutVersion" Text="版本 2.4.0 · 发布日期 2026-12-26"
+                                                    <TextBlock x:Name="TxtAboutVersion" Text="版本 2.5.0 · 发布日期 2026-12-27"
                                                                FontSize="10.5" Foreground="#94A3B8" Margin="0,5,0,0" />
                                                 </StackPanel>
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8"
@@ -895,8 +913,6 @@
 
                             <Grid>
                                 <TextBlock Text="实时预览" FontSize="13" FontWeight="SemiBold" Foreground="#0F172A" />
-                                <Button x:Name="BtnPreviewSide" Content="预览提醒" Style="{StaticResource LinkButton}"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                             </Grid>
                             <TextBlock x:Name="TxtPreviewMode" Grid.Row="1" Text="全屏提醒 · 正常" FontSize="10.5"
                                        Foreground="#94A3B8" Margin="0,4,0,10" />
@@ -1051,7 +1067,7 @@
                                 </Grid>
                             </StackPanel>
 
-                            <Button x:Name="BtnPreviewBottom" Grid.Row="4" Content="全屏预览提醒效果"
+                            <Button x:Name="BtnPreviewBottom" Grid.Row="4" Content="预览提醒效果"
                                     Style="{StaticResource SoftButton}" Height="38" Margin="0,14,0,0" />
                         </Grid>
                     </Border>

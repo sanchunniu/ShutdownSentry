@@ -26,10 +26,14 @@ namespace ShutdownSentry
 
     internal sealed class AppConfig
     {
+        internal const int MaxCustomMessageLength = 200;
+
         public int ConfigVersion;
         public ReminderMode Mode;
         public ReminderStyle Style;
         public int MessageIndex;
+        public bool UseCustomMessage;
+        public string CustomMessage;
         public BackgroundMode BackgroundMode;
         public string BackgroundColor;
         public string BackgroundImage;
@@ -42,10 +46,12 @@ namespace ShutdownSentry
 
         public AppConfig()
         {
-            ConfigVersion = 3;
+            ConfigVersion = 4;
             Mode = ReminderMode.Fullscreen;
             Style = ReminderStyle.Normal;
             MessageIndex = 0;
+            UseCustomMessage = false;
+            CustomMessage = "";
             BackgroundMode = BackgroundMode.Color;
             BackgroundColor = "#0B1020";
             BackgroundImage = "";
@@ -64,6 +70,8 @@ namespace ShutdownSentry
             copy.Mode = Mode;
             copy.Style = Style;
             copy.MessageIndex = MessageIndex;
+            copy.UseCustomMessage = UseCustomMessage;
+            copy.CustomMessage = CustomMessage;
             copy.BackgroundMode = BackgroundMode;
             copy.BackgroundColor = BackgroundColor;
             copy.BackgroundImage = BackgroundImage;
@@ -98,6 +106,19 @@ namespace ShutdownSentry
             if (MessageIndex > 3)
             {
                 MessageIndex = 3;
+            }
+            if (CustomMessage == null)
+            {
+                CustomMessage = "";
+            }
+            CustomMessage = CustomMessage.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+            if (CustomMessage.Length > MaxCustomMessageLength)
+            {
+                CustomMessage = CustomMessage.Substring(0, MaxCustomMessageLength);
+            }
+            if (string.IsNullOrWhiteSpace(CustomMessage))
+            {
+                UseCustomMessage = false;
             }
 
             System.Windows.Media.Color parsedColor;
@@ -134,9 +155,9 @@ namespace ShutdownSentry
             {
                 StartupDelaySeconds = 120;
             }
-            if (ConfigVersion < 3)
+            if (ConfigVersion < 4)
             {
-                ConfigVersion = 3;
+                ConfigVersion = 4;
             }
         }
 
@@ -230,6 +251,14 @@ namespace ShutdownSentry
                     config.MessageIndex = index;
                 }
             }
+            else if (string.Equals(key, "UseCustomMessage", StringComparison.OrdinalIgnoreCase))
+            {
+                config.UseCustomMessage = ParseBool(value, config.UseCustomMessage);
+            }
+            else if (string.Equals(key, "CustomMessage", StringComparison.OrdinalIgnoreCase))
+            {
+                config.CustomMessage = UnescapeSettingValue(value);
+            }
             else if (string.Equals(key, "BackgroundMode", StringComparison.OrdinalIgnoreCase))
             {
                 if (string.Equals(value, "Image", StringComparison.OrdinalIgnoreCase))
@@ -302,6 +331,63 @@ namespace ShutdownSentry
             return fallback;
         }
 
+        private static string EscapeSettingValue(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return "";
+            }
+            StringBuilder builder = new StringBuilder(text.Length + 8);
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (c == '\\')
+                {
+                    builder.Append("\\\\");
+                }
+                else if (c == '\n')
+                {
+                    builder.Append("\\n");
+                }
+                else
+                {
+                    builder.Append(c);
+                }
+            }
+            return builder.ToString();
+        }
+
+        private static string UnescapeSettingValue(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return "";
+            }
+            StringBuilder builder = new StringBuilder(value.Length);
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (c == '\\' && i + 1 < value.Length)
+                {
+                    char next = value[i + 1];
+                    if (next == 'n')
+                    {
+                        builder.Append('\n');
+                        i++;
+                        continue;
+                    }
+                    if (next == '\\')
+                    {
+                        builder.Append('\\');
+                        i++;
+                        continue;
+                    }
+                }
+                builder.Append(c);
+            }
+            return builder.ToString();
+        }
+
         public void Save()
         {
             Save(ConfigPaths.ConfigFile);
@@ -322,6 +408,8 @@ namespace ShutdownSentry
             builder.AppendLine("Mode=" + Mode.ToString());
             builder.AppendLine("Style=" + Style.ToString());
             builder.AppendLine("MessageIndex=" + MessageIndex.ToString(CultureInfo.InvariantCulture));
+            builder.AppendLine("UseCustomMessage=" + (UseCustomMessage ? "1" : "0"));
+            builder.AppendLine("CustomMessage=" + EscapeSettingValue(CustomMessage));
             builder.AppendLine("BackgroundMode=" + BackgroundMode.ToString());
             builder.AppendLine("BackgroundColor=" + (BackgroundColor == null ? "#0B1020" : BackgroundColor));
             builder.AppendLine("BackgroundImage=" + (BackgroundImage == null ? "" : BackgroundImage));

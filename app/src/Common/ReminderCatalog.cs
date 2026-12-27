@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 
 namespace ShutdownSentry
@@ -141,6 +141,17 @@ namespace ShutdownSentry
                 index = 0;
             }
             return FormatMessage(info.Messages[index], count);
+        }
+
+        internal static string ResolveMessage(AppConfig config, int count)
+        {
+            if (config != null && config.UseCustomMessage &&
+                !string.IsNullOrWhiteSpace(config.CustomMessage))
+            {
+                return FormatMessage(config.CustomMessage.Trim(), count);
+            }
+            return GetMessage(config == null ? ReminderStyle.Normal : config.Style,
+                config == null ? 0 : config.MessageIndex, count);
         }
 
         internal static string ModeName(ReminderMode mode)

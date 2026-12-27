@@ -5,17 +5,17 @@ using System.Reflection;
 [assembly: AssemblyDescription("关机守夜人 · 异常关机提醒与设置")]
 [assembly: AssemblyProduct("关机守夜人")]
 [assembly: AssemblyCompany("三春牛-创客")]
-[assembly: AssemblyVersion("2.4.0.0")]
-[assembly: AssemblyFileVersion("2.4.0.0")]
+[assembly: AssemblyVersion("2.5.0.0")]
+[assembly: AssemblyFileVersion("2.5.0.0")]
 
 namespace ShutdownSentry
 {
     internal static class AppInfo
     {
         internal const string ProductName = "关机守夜人";
-        internal const string ProductVersion = "2.4.0";
+        internal const string ProductVersion = "2.5.0";
         internal const string Author = "三春牛-创客";
-        internal const string ReleaseDate = "2026-12-26";
+        internal const string ReleaseDate = "2026-12-27";
         internal const string GitHubUrl = "https://github.com/sanchunniu/ShutdownSentry";
         internal const string ConfigFolderName = "ShutdownSentry";
         internal const string AppExeName = "ShutdownSentry.exe";

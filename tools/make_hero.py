@@ -151,7 +151,7 @@ for i, (value, label, color) in enumerate(stats):
 # ---------------- footer ----------------
 draw.line((112, 962, 1808, 962), fill=(96, 165, 250, 44), width=2)
 f_foot = font("msyh.ttc", 23)
-draw.text((112, 988), "v2.4.0   ·   三春牛-创客   ·   MIT License", font=f_foot, fill=(148, 163, 184, 255), anchor="lt")
+draw.text((112, 988), "v2.5.0   ·   三春牛-创客   ·   MIT License", font=f_foot, fill=(148, 163, 184, 255), anchor="lt")
 draw.text((1808, 988), "本地检测  ·  无需联网  ·  开源免费", font=f_foot, fill=(148, 163, 184, 255), anchor="rt")
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

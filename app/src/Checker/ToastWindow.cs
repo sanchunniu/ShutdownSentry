@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -77,7 +77,7 @@ namespace ShutdownSentry
             _txtKicker.Text = info.Kicker;
             _txtHeaderSub.Text = "需要关注 · 检测到连续异常关机";
             _txtTitle.Text = info.Title;
-            _txtMessage.Text = ReminderCatalog.GetMessage(_config.Style, _config.MessageIndex, count);
+            _txtMessage.Text = ReminderCatalog.ResolveMessage(_config, count);
             _txtCount.Text = "连续 " + count.ToString() + " 次";
             _txtTime.Text = newest.HasValue
                 ? "最近一次异常关机 · " + newest.Value.ToString("yyyy/MM/dd HH:mm")

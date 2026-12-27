@@ -39,8 +39,6 @@ namespace ShutdownSentry
         private Button _btnReset;
         private Button _btnClose;
         private Button _btnCancel;
-        private Button _btnPreviewTop;
-        private Button _btnPreviewSide;
         private Button _btnPreviewBottom;
         private Button _btnPickColor;
         private Button _btnBrowseImage;
@@ -99,6 +97,10 @@ namespace ShutdownSentry
         private WrapPanel _themeSwatchesPanel;
         private Button _btnPickThemeColor;
         private Button _btnOpenGitHub;
+        private Border _customMessageCard;
+        private TextBox _txtCustomMessage;
+        private TextBlock _txtCustomMessageTitle;
+        private TextBlock _txtCustomMessageCount;
 
         private Viewbox _previewFullscreen;
         private Viewbox _previewPopup;
@@ -212,8 +214,6 @@ namespace ShutdownSentry
             _btnReset = Find<Button>("BtnReset");
             _btnClose = Find<Button>("BtnClose");
             _btnCancel = Find<Button>("BtnCancel");
-            _btnPreviewTop = Find<Button>("BtnPreviewTop");
-            _btnPreviewSide = Find<Button>("BtnPreviewSide");
             _btnPreviewBottom = Find<Button>("BtnPreviewBottom");
             _btnPickColor = Find<Button>("BtnPickColor");
             _btnBrowseImage = Find<Button>("BtnBrowseImage");
@@ -271,6 +271,10 @@ namespace ShutdownSentry
             _txtThemeHint = Find<TextBlock>("TxtThemeHint");
             _themeSwatchesPanel = Find<WrapPanel>("ThemeSwatchesPanel");
             _btnOpenGitHub = Find<Button>("BtnOpenGitHub");
+            _customMessageCard = Find<Border>("CustomMessageCard");
+            _txtCustomMessage = Find<TextBox>("TxtCustomMessage");
+            _txtCustomMessageTitle = Find<TextBlock>("TxtCustomMessageTitle");
+            _txtCustomMessageCount = Find<TextBlock>("TxtCustomMessageCount");
 
             _previewFullscreen = Find<Viewbox>("PreviewFullscreen");
             _previewPopup = Find<Viewbox>("PreviewPopup");
@@ -380,6 +384,7 @@ namespace ShutdownSentry
             {
                 _loading = previous;
             }
+            UpdateCustomMessageUi();
         }
 
         private void PickThemeColor()
@@ -435,8 +440,6 @@ namespace ShutdownSentry
             _btnCancel.Click += delegate { TryClose(); };
             _btnSave.Click += delegate { SaveConfig(); };
             _btnReset.Click += delegate { ResetToDefaults(); };
-            _btnPreviewTop.Click += delegate { PreviewReminder(); };
-            _btnPreviewSide.Click += delegate { PreviewReminder(); };
             _btnPreviewBottom.Click += delegate { PreviewReminder(); };
             _btnPickColor.Click += delegate { PickColor(); };
             _btnBrowseImage.Click += delegate { BrowseImage(); };
@@ -479,6 +482,7 @@ namespace ShutdownSentry
             _chkSound.Unchecked += OnSoundChanged;
             _chkLog.Checked += OnLogChanged;
             _chkLog.Unchecked += OnLogChanged;
+            _txtCustomMessage.TextChanged += OnCustomMessageTextChanged;
 
             _btnUnsavedSave.Click += delegate { SaveAndClose(); };
             _btnUnsavedDiscard.Click += delegate
@@ -504,6 +508,8 @@ namespace ShutdownSentry
             _bgImageMode.IsChecked = _config.BackgroundMode == BackgroundMode.Image;
 
             RebuildMessages();
+            _txtCustomMessage.Text = _config.CustomMessage;
+            UpdateCustomMessageUi();
 
             _txtHex.Text = _config.BackgroundColor;
             _txtHexHint.Text = _config.BackgroundColor;
@@ -566,7 +572,7 @@ namespace ShutdownSentry
                 item.Content = BuildMessageContent(i, ReminderCatalog.FormatMessage(info.Messages[i], 2), accent);
                 item.Checked += OnMessageChecked;
                 _messagesPanel.Children.Add(item);
-                if (i == selected)
+                if (!_config.UseCustomMessage && i == selected)
                 {
                     bool previous = _loading;
                     _loading = true;
@@ -574,7 +580,9 @@ namespace ShutdownSentry
                     _loading = previous;
                 }
             }
-            _txtMessageHint.Text = "共 " + info.Messages.Length.ToString(CultureInfo.InvariantCulture) + " 条";
+            _txtMessageHint.Text = _config.UseCustomMessage
+                ? "自定义已启用"
+                : "共 " + info.Messages.Length.ToString(CultureInfo.InvariantCulture) + " 条";
         }
 
         private FrameworkElement BuildMessageContent(int index, string message, Color accent)
@@ -629,7 +637,7 @@ namespace ShutdownSentry
         internal void SelectSection(int index)
         {
             ShowSection(index);
-            if (index == 3)
+            if (index == 3 || (index == 1 && _config.UseCustomMessage))
             {
                 _window.UpdateLayout();
                 ScrollViewer scroll = _window.FindName("ContentScroll") as ScrollViewer;
@@ -742,6 +750,7 @@ namespace ShutdownSentry
             bool previous = _loading;
             _loading = true;
             RebuildMessages();
+            UpdateCustomMessageUi();
             _loading = previous;
             MarkDirty();
             UpdatePreview();
@@ -759,8 +768,74 @@ namespace ShutdownSentry
                 return;
             }
             _config.MessageIndex = (int)radio.Tag;
+            _config.UseCustomMessage = false;
+            UpdateCustomMessageUi();
             MarkDirty();
             UpdatePreview();
+        }
+
+        private void OnCustomMessageTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_txtCustomMessage == null || _config == null)
+            {
+                return;
+            }
+            string text = _txtCustomMessage.Text ?? "";
+            _config.CustomMessage = text;
+            if (_loading)
+            {
+                UpdateCustomMessageUi();
+                return;
+            }
+
+            bool useCustom = !string.IsNullOrWhiteSpace(text);
+            _config.UseCustomMessage = useCustom;
+            bool previous = _loading;
+            _loading = true;
+            try
+            {
+                foreach (RadioButton item in _messagesPanel.Children)
+                {
+                    item.IsChecked = !useCustom && item.Tag is int && (int)item.Tag == _config.MessageIndex;
+                }
+            }
+            finally
+            {
+                _loading = previous;
+            }
+            UpdateCustomMessageUi();
+            MarkDirty();
+            UpdatePreview();
+        }
+
+        private void UpdateCustomMessageUi()
+        {
+            if (_customMessageCard == null || _txtCustomMessageTitle == null)
+            {
+                return;
+            }
+            bool active = _config.UseCustomMessage && !string.IsNullOrWhiteSpace(_config.CustomMessage);
+            Color accent = UiTheme.ParseColor(_config.ThemeColor, Color.FromRgb(0x25, 0x63, 0xEB));
+            string text = _txtCustomMessage == null ? "" : (_txtCustomMessage.Text ?? "");
+            _txtCustomMessageCount.Text = text.Length.ToString(CultureInfo.InvariantCulture) + " / " +
+                AppConfig.MaxCustomMessageLength.ToString(CultureInfo.InvariantCulture);
+            if (active)
+            {
+                _customMessageCard.BorderBrush = new SolidColorBrush(accent);
+                _customMessageCard.Background = new SolidColorBrush(Color.FromArgb(0x0D, accent.R, accent.G, accent.B));
+                _txtCustomMessageTitle.Foreground = new SolidColorBrush(accent);
+                _txtCustomMessageCount.Foreground = new SolidColorBrush(accent);
+                _txtMessageHint.Text = "自定义已启用";
+            }
+            else
+            {
+                _customMessageCard.BorderBrush = new SolidColorBrush(Color.FromRgb(0xE2, 0xE8, 0xF0));
+                _customMessageCard.Background = Brushes.White;
+                _txtCustomMessageTitle.Foreground = new SolidColorBrush(Color.FromRgb(0x33, 0x41, 0x55));
+                _txtCustomMessageCount.Foreground = new SolidColorBrush(Color.FromRgb(0x94, 0xA3, 0xB8));
+                int count = ReminderCatalog.Get(_config.Style).Messages.Length;
+                _txtMessageHint.Text = "共 " + count.ToString(CultureInfo.InvariantCulture) + " 条";
+            }
         }
 
         private void OnBackgroundModeChecked(object sender, RoutedEventArgs e)
@@ -979,7 +1054,7 @@ namespace ShutdownSentry
             StyleInfo info = ReminderCatalog.Get(_config.Style);
             Color accent = UiTheme.ParseColor(_config.ThemeColor, Color.FromRgb(0x25, 0x63, 0xEB));
             int count = 2;
-            string message = ReminderCatalog.GetMessage(_config.Style, _config.MessageIndex, count);
+            string message = ReminderCatalog.ResolveMessage(_config, count);
 
             Color background = UiTheme.ParseColor(_config.BackgroundColor, Color.FromRgb(0x0B, 0x10, 0x20));
             _miniStage.Background = UiTheme.Brush(background);
@@ -1015,8 +1090,10 @@ namespace ShutdownSentry
             _previewPopup.Visibility = fullscreen ? Visibility.Collapsed : Visibility.Visible;
             _txtPreviewMode.Text = ReminderCatalog.ModeName(_config.Mode) + " · " + info.Name;
             _txtSummaryMode.Text = ReminderCatalog.ModeName(_config.Mode);
-            _txtSummaryStyle.Text = info.Name + " · 第 " +
-                (_config.MessageIndex + 1).ToString(CultureInfo.InvariantCulture) + " 条";
+            _txtSummaryStyle.Text = _config.UseCustomMessage
+                ? info.Name + " · 自定义文案"
+                : info.Name + " · 第 " + (_config.MessageIndex + 1).ToString(CultureInfo.InvariantCulture) + " 条";
+            _btnPreviewBottom.Content = "预览" + ReminderCatalog.ModeName(_config.Mode) + "效果";
             _txtSummaryOpacity.Text = ((int)Math.Round(_config.OverlayOpacity * 100.0)).ToString(CultureInfo.InvariantCulture) + "%";
 
             if (_config.BackgroundMode == BackgroundMode.Image)

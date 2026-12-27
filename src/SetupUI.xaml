@@ -304,7 +304,7 @@
                                        FontSize="13" Foreground="#BFDBFE" Margin="0,9,0,0"/>
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                 <Border Background="#26FFFFFF" CornerRadius="9" Padding="9,3">
-                            <TextBlock x:Name="TxtVersionBadge" Text="v2.4.0" FontSize="11" Foreground="#DBEAFE"/>
+                            <TextBlock x:Name="TxtVersionBadge" Text="v2.5.0" FontSize="11" Foreground="#DBEAFE"/>
                                 </Border>
                                 <Border Background="#26FFFFFF" CornerRadius="9" Padding="9,3" Margin="8,0,0,0">
                                     <TextBlock Text="单文件 · 无需联网" FontSize="11" Foreground="#DBEAFE"/>
