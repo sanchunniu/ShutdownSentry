@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Threading;
@@ -93,6 +93,15 @@ namespace ShutdownSentry
                 return Detector.RunSelfTest() ? 0 : 1;
             }
 
+            using (SingleInstanceGuard instance = SingleInstanceGuard.TryAcquire("ShutdownSentry.Reminder"))
+            {
+                if (instance == null) return 0;
+                return RunWithReminder(configPath, screenshot, show, preview, count);
+            }
+        }
+
+        private static int RunWithReminder(string configPath, string screenshot, bool show, bool preview, int count)
+        {
             AppConfig config;
             try
             {
@@ -116,19 +125,7 @@ namespace ShutdownSentry
                     return ShowReminder(config, count, null, true);
                 }
 
-                Mutex mutex;
-                if (!TryAcquireReminderMutex(out mutex))
-                {
-                    return 0;
-                }
-                try
-                {
-                    return ShowReminder(config, count, null, false);
-                }
-                finally
-                {
-                    ReleaseMutex(mutex);
-                }
+                return ShowReminder(config, count, null, false);
             }
 
             return RunCheck(config);
@@ -136,14 +133,6 @@ namespace ShutdownSentry
 
         private static int RunCheck(AppConfig config)
         {
-            Mutex mutex;
-            if (!TryAcquireReminderMutex(out mutex))
-            {
-                return 0;
-            }
-
-            try
-            {
                 if (!config.AutoStartEnabled)
                 {
                     Logger.Write("设置中已关闭「开机自动检测」，跳过本次检查。", config.LogEnabled);
@@ -190,11 +179,6 @@ namespace ShutdownSentry
                 }
                 Logger.Write("已显示" + ReminderCatalog.ModeName(config.Mode) + "。", config.LogEnabled);
                 return 0;
-            }
-            finally
-            {
-                ReleaseMutex(mutex);
-            }
         }
 
         private static int ShowReminder(AppConfig config, int count, DateTime? newest, bool preview, string screenshot = null)
@@ -303,47 +287,5 @@ namespace ShutdownSentry
             window.Close();
         }
 
-        private static bool TryAcquireReminderMutex(out Mutex mutex)
-        {
-            mutex = null;
-            try
-            {
-                bool created;
-                Mutex candidate = new Mutex(true, "ShutdownSentry.Reminder", out created);
-                if (!created)
-                {
-                    candidate.Dispose();
-                    return false;
-                }
-                mutex = candidate;
-                return true;
-            }
-            catch
-            {
-                return true;
-            }
-        }
-
-        private static void ReleaseMutex(Mutex mutex)
-        {
-            if (mutex == null)
-            {
-                return;
-            }
-            try
-            {
-                mutex.ReleaseMutex();
-            }
-            catch
-            {
-            }
-            try
-            {
-                mutex.Dispose();
-            }
-            catch
-            {
-            }
-        }
     }
 }

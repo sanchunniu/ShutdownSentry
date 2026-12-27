@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 
 namespace ShutdownSentry
@@ -7,6 +7,15 @@ namespace ShutdownSentry
     {
         [STAThread]
         private static int Main(string[] args)
+        {
+            using (SingleInstanceGuard instance = SingleInstanceGuard.TryAcquire("ShutdownSentry.Settings"))
+            {
+                if (instance == null) return 0;
+                return Run(args);
+            }
+        }
+
+        private static int Run(string[] args)
         {
             string configPath = null;
             string screenshotPath = null;

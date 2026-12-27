@@ -35,23 +35,38 @@ using ShutdownSentry;
 #endif
 [assembly: AssemblyProduct("关机守夜人")]
 [assembly: AssemblyCompany("三春牛-创客")]
-[assembly: AssemblyVersion("2.5.0.0")]
-[assembly: AssemblyFileVersion("2.5.0.0")]
+[assembly: AssemblyVersion("2.6.0.0")]
+[assembly: AssemblyFileVersion("2.6.0.0")]
 
 namespace ShutdownSentrySetup
 {
     internal static class Program
     {
         internal const string ProductName = "关机守夜人";
-        internal const string ProductVersion = "2.5.0";
+        internal const string ProductVersion = "2.6.0";
         internal const string TaskName = "ShutdownSentry";
         internal const string AppExeName = "ShutdownSentry.exe";
         internal const string SettingsExeName = "ShutdownSentrySettings.exe";
         internal const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ShutdownSentry";
         internal const string RegRunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
+#if UNINSTALLER_ONLY
+        private const string InstanceMutexName = "ShutdownSentry.Uninstaller";
+#else
+        private const string InstanceMutexName = "ShutdownSentry.Setup";
+#endif
+
         [STAThread]
         public static int Main(string[] args)
+        {
+            using (SingleInstanceGuard instance = SingleInstanceGuard.TryAcquire(InstanceMutexName))
+            {
+                if (instance == null) return 0;
+                return Run(args);
+            }
+        }
+
+        private static int Run(string[] args)
         {
             bool silent = HasArg(args, "/silent") || HasArg(args, "-silent") || HasArg(args, "/s");
             bool uninstall = false;
@@ -69,7 +84,6 @@ namespace ShutdownSentrySetup
 #endif
             bool noAutoStart = HasArg(args, "/noautostart") || HasArg(args, "-noautostart");
             bool noLog = HasArg(args, "/nolog") || HasArg(args, "-nolog");
-            bool noOpen = HasArg(args, "/noopen") || HasArg(args, "-noopen");
             string dirArg = GetDirArg(args);
             string screenshot = GetArgValue(args, "/screenshot", "-screenshot");
             bool screenshotInstall = HasArg(args, "/screenshot-install") || HasArg(args, "-screenshot-install");
@@ -79,7 +93,7 @@ namespace ShutdownSentrySetup
                 try
                 {
                     Application previewApp = new Application();
-                    SetupWindow preview = new SetupWindow(previewApp, uninstall, false);
+                    SetupWindow preview = new SetupWindow(previewApp, uninstall);
                     preview.Window.Show();
                     preview.Window.UpdateLayout();
                     if (screenshotInstall) preview.PrepareScreenshot();
@@ -103,7 +117,7 @@ namespace ShutdownSentrySetup
             {
                 Application app = new Application();
                 app.ShutdownMode = ShutdownMode.OnMainWindowClose;
-                SetupWindow window = new SetupWindow(app, uninstall, !noOpen);
+                SetupWindow window = new SetupWindow(app, uninstall);
                 app.Run(window.Window);
                 return 0;
             }
@@ -282,7 +296,7 @@ namespace ShutdownSentrySetup
     internal static class InstallerEngine
     {
         private const string ProductName = "关机守夜人";
-        private const string ProductVersion = "2.5.0";
+        private const string ProductVersion = "2.6.0";
         private const string TaskName = "ShutdownSentry";
         private const string DataFolderName = "ShutdownSentry";
         private const string StartMenuFolderName = "关机守夜人";
@@ -1289,16 +1303,14 @@ namespace ShutdownSentrySetup
         private bool _needsCleanup;
         private string _cleanupExe;
         private string _cleanupDir;
-        private readonly bool _autoOpenSettings;
         private string _settingsExe;
 
         internal Window Window { get { return _win; } }
 
-        internal SetupWindow(Application app, bool uninstallMode, bool autoOpenSettings)
+        internal SetupWindow(Application app, bool uninstallMode)
         {
             _app = app;
             _uninstallMode = uninstallMode;
-            _autoOpenSettings = autoOpenSettings;
             _defaultDir = InstallerEngine.DefaultInstallDir;
 
             string xaml = Program.LoadResource("SetupUI.xaml");
@@ -1652,10 +1664,6 @@ namespace ShutdownSentrySetup
 
             _settingsExe = Path.Combine(result.Dir, Program.SettingsExeName);
             ShowDone("安装完成", message, true, true);
-            if (_autoOpenSettings && File.Exists(_settingsExe))
-            {
-                _win.Dispatcher.BeginInvoke(new Action(OpenSettings), DispatcherPriority.ApplicationIdle);
-            }
         }
 
         private void ShowConfirmUninstall()

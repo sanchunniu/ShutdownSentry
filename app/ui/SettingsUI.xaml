@@ -1,4 +1,4 @@
-<Window xmlns:ui="clr-namespace:ShutdownSentry;assembly=ShutdownSentrySettings" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+﻿<Window xmlns:ui="clr-namespace:ShutdownSentry;assembly=ShutdownSentrySettings" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="关机守夜人 · 设置"
         Width="1080" Height="640"
@@ -528,7 +528,7 @@
 
                         <StackPanel Grid.Row="2">
                             <Border Height="1" Background="#E8EDF5" Margin="4,0,4,12" />
-                            <TextBlock x:Name="TxtSideVersion" Text="v2.5.0 · 独立设置程序" FontSize="10.5" Foreground="#94A3B8" Margin="4,0,0,0" />
+                            <TextBlock x:Name="TxtSideVersion" Text="v2.6.0 · 独立设置程序" FontSize="10.5" Foreground="#94A3B8" Margin="4,0,0,0" />
                             <TextBlock Text="修改后点击保存即可生效" FontSize="10" Foreground="#CBD5E1" Margin="4,4,0,0" />
                         </StackPanel>
                     </Grid>
@@ -879,7 +879,7 @@
                                             <Grid>
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="关机守夜人" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" />
-                                                    <TextBlock x:Name="TxtAboutVersion" Text="版本 2.5.0 · 发布日期 2026-12-27"
+                                                    <TextBlock x:Name="TxtAboutVersion" Text="版本 2.6.0 · 发布日期 2026-12-27"
                                                                FontSize="10.5" Foreground="#94A3B8" Margin="0,5,0,0" />
                                                 </StackPanel>
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="8"

@@ -86,7 +86,7 @@ Compile-App -Output (Join-Path $build "ShutdownSentrySettings.exe") -Manifest (J
     -Resources @("$ui\SettingsUI.xaml,SettingsUI.xaml")
 
 Write-Host "正在编译独立卸载程序..." -ForegroundColor Cyan
-$setupSources = @("$src\Installer.cs", "$common\Icon.cs")
+$setupSources = @("$src\Installer.cs", "$common\Icon.cs", "$common\SingleInstanceGuard.cs")
 $uninstallerOut = Join-Path $build "ShutdownSentryUninstaller.exe"
 $uninstallerResources = @(
     "$src\SetupUI.xaml,SetupUI.xaml",
