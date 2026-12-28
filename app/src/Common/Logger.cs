@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -9,6 +9,47 @@ namespace ShutdownSentry
     internal static class Logger
     {
         private static DateTime _lastPrune = DateTime.MinValue;
+        private static readonly byte[] Utf8Bom = new byte[] { 0xEF, 0xBB, 0xBF };
+
+        // 日志统一使用带 BOM 的 UTF-8，避免没有 BOM 的纯中文 UTF-8 被部分编辑器误判成 UTF-16。
+        private static void EnsureLogHasBom()
+        {
+            string path = ConfigPaths.LogFile;
+            if (!File.Exists(path))
+            {
+                File.WriteAllBytes(path, Utf8Bom);
+                return;
+            }
+            if (new FileInfo(path).Length == 0)
+            {
+                File.WriteAllBytes(path, Utf8Bom);
+                return;
+            }
+
+            byte[] existing = File.ReadAllBytes(path);
+            if (existing.Length >= 3 &&
+                existing[0] == 0xEF && existing[1] == 0xBB && existing[2] == 0xBF)
+            {
+                return;
+            }
+            // 如果旧日志是 UTF-16，先转成 UTF-8；无 BOM 的旧日志则保留原有 UTF-8 内容。
+            byte[] payload = existing;
+            if (existing.Length >= 2 &&
+                existing[0] == 0xFF && existing[1] == 0xFE)
+            {
+                payload = Encoding.UTF8.GetBytes(Encoding.Unicode.GetString(existing, 2, existing.Length - 2));
+            }
+            else if (existing.Length >= 2 &&
+                     existing[0] == 0xFE && existing[1] == 0xFF)
+            {
+                payload = Encoding.UTF8.GetBytes(Encoding.BigEndianUnicode.GetString(existing, 2, existing.Length - 2));
+            }
+
+            byte[] withBom = new byte[payload.Length + Utf8Bom.Length];
+            Buffer.BlockCopy(Utf8Bom, 0, withBom, 0, Utf8Bom.Length);
+            Buffer.BlockCopy(payload, 0, withBom, Utf8Bom.Length, payload.Length);
+            File.WriteAllBytes(path, withBom);
+        }
 
         internal static void Write(string message, bool enabled)
         {
@@ -20,7 +61,8 @@ namespace ShutdownSentry
             {
                 ConfigPaths.EnsureRoot();
                 string line = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "] " + message + "\r\n";
-                File.AppendAllText(ConfigPaths.LogFile, line, new UTF8Encoding(false));
+                EnsureLogHasBom();
+                File.AppendAllText(ConfigPaths.LogFile, line, new UTF8Encoding(true));
                 PruneIfNeeded();
             }
             catch
@@ -83,7 +125,7 @@ namespace ShutdownSentry
                 if (keep.Count != lines.Length)
                 {
                     string temp = ConfigPaths.LogFile + ".tmp";
-                    File.WriteAllLines(temp, keep.ToArray(), new UTF8Encoding(false));
+                    File.WriteAllLines(temp, keep.ToArray(), new UTF8Encoding(true));
                     try
                     {
                         File.Replace(temp, ConfigPaths.LogFile, null);
