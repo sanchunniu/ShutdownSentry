@@ -158,6 +158,7 @@ namespace ShutdownSentry
                     return 0;
                 }
 
+                Logger.Write("检测依据：" + result.Diagnostic, config.LogEnabled);
                 Logger.Write("检查完成：" + result.Summary, config.LogEnabled);
                 if (!result.ShouldAlert)
                 {
